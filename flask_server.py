@@ -4,7 +4,7 @@ import pandas as pd
 import numpy as np
 import datetime
 import urllib.parse
-from prophet import Prophet
+
 
 try:
     from google import genai
