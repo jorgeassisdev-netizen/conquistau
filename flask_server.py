@@ -11,7 +11,7 @@ try:
 except ImportError:
     genai = None
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder='.')
 
 # Cache de dados globais
 df_monthly = pd.DataFrame()
