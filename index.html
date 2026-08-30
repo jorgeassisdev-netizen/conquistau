@@ -755,7 +755,6 @@
 
 <div id="dashboard-chat-history"></div>
 
-                    <button class="secondary" onclick="showOpenFinance()" style="margin-top: 30px;">Explorar Open Finance & Gastos Invisíveis</button>
                     <button onclick="location.reload()" style="margin-top: 15px; margin-bottom: 30px;">Novo Planejamento</button>
                 </div>
                 
@@ -1091,7 +1090,7 @@
                 document.getElementById('ai-dream-text').innerHTML = data.resumo.texto_sonho.replace(/\n/g, '<br>');
 
                 // Tempo estimado em intervalo (100% a 70% de poupança)
-                document.getElementById('val-sonho-display').innerText = `U$ ${data.valor_sonho}`;
+                document.getElementById('val-sonho-display').innerText = `R$ ${data.valor_sonho}`;
                 document.getElementById('tempo-sonho-display').innerText = `${data.resumo.meses_com_cdb_100} a ${data.resumo.meses_com_cdb_70} meses`;
 
                 // Resumo Financeiro
