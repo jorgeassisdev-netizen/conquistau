@@ -10,7 +10,7 @@ try:
 except ImportError:
     genai = None
 
-app = Flask(__name__, template_folder='.')
+app = Flask(__name__)
 
 # Cache de dados globais
 df_monthly = pd.DataFrame()
@@ -62,9 +62,11 @@ def chat():
     load_data()
     data = request.json
     session_id = data.get('session_id', 'default')
-    user_msg = data.get('message', '')
+    user_msg = data.get('message', '').strip().lower()
     
     if session_id not in chat_sessions:
+        if len(user_msg) < 3:
+            return jsonify({'response': 'Por favor, detalhe um pouco mais o seu sonho para eu entender melhor!', 'step': 0})
         chat_sessions[session_id] = {
             'step': 0,
             'history': [],
@@ -74,7 +76,29 @@ def chat():
     session = chat_sessions[session_id]
     step = session['step']
     
-    # Simulação determinística de um agente coletando o perfil do usuário
+    # Validações antes de avançar
+    if step == 1:
+        if not any(char.isdigit() for char in user_msg):
+            return jsonify({'response': 'Hmm, não entendi. Por favor, responda com a sua idade ou faixa etária contendo números (Ex: 30 anos).', 'step': step})
+    elif step == 2:
+        if not any(r in user_msg for r in ['norte', 'nordeste', 'sul', 'sudeste', 'centro', 'sp', 'rj', 'mg', 'pr', 'rs', 'sc']):
+            return jsonify({'response': 'Não consegui identificar a região. Você poderia digitar novamente? (Norte, Nordeste, Centro-Oeste, Sudeste ou Sul)', 'step': step})
+    elif step == 3:
+        if not any(char.isdigit() for char in user_msg):
+            return jsonify({'response': 'Por favor, digite o valor da sua renda utilizando números (Ex: 3000).', 'step': step})
+    elif step == 4:
+        if not any(w in user_msg for w in ['sim', 'não', 'nao', 'zero', 'nada', 'tenho', 'começar', 'comecar', 'pouco']):
+            return jsonify({'response': 'Apenas me confirme: você já tem algum dinheiro guardado ou vamos começar do zero?', 'step': step})
+    elif step == 5:
+        if len(user_msg) < 2:
+             return jsonify({'response': 'Poderia ser mais específico? Você quer realizar isso a longo prazo ou pra já?', 'step': step})
+    elif step == 6:
+        if not any(w in user_msg for w in ['sim', 'não', 'nao', 'talvez', 'claro', 'com certeza', 'nunca', 'pouco']):
+            return jsonify({'response': 'Responda com "Sim" ou "Não": você aceitaria um pouco mais de risco em investimentos?', 'step': step})
+    elif step == 7:
+        if not any(char.isdigit() for char in user_msg):
+            return jsonify({'response': 'Por favor, digite o valor estimado do seu sonho usando números (Ex: 50000).', 'step': step})
+
     responses = [
         "Que sonho incrível! Para montar um plano personalizado, vou fazer umas perguntas rápidas. Qual é a sua faixa etária? (Ex: 25 a 65 anos)",
         "Legal. De qual região do Brasil você é? (Norte, Nordeste, Centro-Oeste, Sudeste ou Sul)",
