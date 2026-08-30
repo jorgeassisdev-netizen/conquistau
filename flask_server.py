@@ -5,13 +5,12 @@ import numpy as np
 import datetime
 import urllib.parse
 
-
 try:
     from google import genai
 except ImportError:
     genai = None
 
-app = Flask(__name__, template_folder='.')
+app = Flask(__name__)
 
 # Cache de dados globais
 df_monthly = pd.DataFrame()
@@ -269,23 +268,7 @@ def get_planning_data():
         'labels': week_expenses['WeekOfMonth'].tolist(),
         'values': week_expenses['Amount'].tolist()
     }
-    
-    # 7. Projeção de Gastos (Prophet)
-    df_prophet = df_monthly.copy()
-    df_prophet['ds'] = pd.to_datetime(df_prophet['Month'] + '-01')
-    df_prophet['y'] = df_prophet['Amount']
-    
-    m = Prophet()
-    m.fit(df_prophet[['ds', 'y']])
-    future = m.make_future_dataframe(periods=6, freq='MS')
-    forecast = m.predict(future)
-    
-    forecast_data = {
-        'dates': forecast['ds'].dt.strftime('%Y-%m').tolist(),
-        'yhat': forecast['yhat'].tolist(),
-        'historical_dates': df_prophet['ds'].dt.strftime('%Y-%m').tolist(),
-        'historical_y': df_prophet['y'].tolist()
-    }
+    forecast_data = {}
             
     return jsonify({
         'dream': dream,
