@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jornada do Usuário - Itaú Shop</title>
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <style>
+        :root {
+            --itau-laranja: #EC7000;
+            --itau-azul: #002B5C;
+            --bg-cinza: #F4F5F7;
+        }
+
+        body {
+            background-color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .phone-mockup {
+            width: 375px;
+            height: 812px;
+            background-color: var(--bg-cinza);
+            border-radius: 40px;
+            box-shadow: 0 0 0 12px #111, 0 20px 40px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .phone-notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 25px;
+            background-color: #111;
+            border-bottom-left-radius: 15px;
+            border-bottom-right-radius: 15px;
+            z-index: 10;
+        }
+
+        .app-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px 20px;
+        }
+        
+        .app-content::-webkit-scrollbar { width: 5px; }
+        .app-content::-webkit-scrollbar-thumb { background-color: rgba(0,0,0,0.2); border-radius: 10px; }
+
+        .title-text {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            color: var(--itau-azul);
+        }
+
+        .chat-bubble-bot {
+            background-color: var(--itau-laranja);
+            color: white;
+            padding: 15px;
+            border-radius: 15px 15px 15px 0px;
+            margin-bottom: 15px;
+            width: fit-content;
+            max-width: 85%;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        .chat-bubble-user {
+            background-color: #D3D3D3;
+            color: black;
+            padding: 15px;
+            border-radius: 15px 15px 0px 15px;
+            margin-bottom: 15px;
+            width: fit-content;
+            max-width: 85%;
+            margin-left: auto;
+            font-size: 15px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            font-size: 15px;
+            box-sizing: border-box;
+            margin-bottom: 10px;
+        }
+
+        button {
+            background-color: var(--itau-laranja);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        button.secondary {
+            background-color: var(--itau-azul);
+        }
+
+        .hidden { display: none !important; }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 280px;
+            margin-bottom: 10px;
+        }
+        
+        .hero-img {
+            width: 100%;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            object-fit: cover;
+            height: 150px;
+        }
+
+        .summary-box {
+            display: flex;
+            height: 80px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .summary-box .green {
+            flex: 1; background-color: #2ca02c; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-direction: column;
+        }
+        .summary-box .red {
+            flex: 1; background-color: #d62728; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-direction: column;
+        }
+        .highlight-text {
+            background: #FFF0E5;
+            padding: 15px;
+            border-left: 4px solid var(--itau-laranja);
+            border-radius: 5px;
+            margin: 15px 0;
+            color: #333;
+            font-size: 14px;
+        }
+
+        /* Novas Classes para a Tela Inicial */
+        .mascot-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 50px;
+            margin-bottom: 30px;
+        }
+
+        .mascot-svg {
+            width: 220px;
+            height: auto;
+            filter: drop-shadow(0px 10px 10px rgba(236,112,0,0.2));
+        }
+
+        .title-serif {
+            font-family: "Georgia", serif;
+            font-size: 32px;
+            color: var(--itau-laranja);
+            text-align: center;
+            line-height: 1.4;
+            margin-bottom: 60px;
+        }
+
+        .input-container {
+            position: absolute;
+            bottom: 30px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            background: white;
+            border-radius: 20px;
+            border: 1px solid #ddd;
+            padding: 5px 5px 5px 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .input-container input {
+            border: none;
+            outline: none;
+            flex: 1;
+            padding: 10px 5px;
+            font-size: 14px;
+            background: transparent;
+            margin-bottom: 0;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .input-container input::placeholder {
+            color: #A9A9A9;
+        }
+
+        .typewriter-container {
+            text-align: center;
+            font-size: 20px;
+            color: #666;
+            margin-top: -30px;
+            margin-bottom: 20px;
+            min-height: 30px;
+            font-family: "Georgia", serif;
+            font-style: italic;
+        }
+
+        .cursor {
+            display: inline-block;
+            font-weight: bold;
+            color: var(--itau-laranja);
+            animation: blink 0.8s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .send-button {
+            background-color: var(--itau-laranja);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: none;
+            padding: 0;
+            margin-bottom: 0;
+        }
+
+        .send-button svg {
+            fill: white;
+            width: 22px;
+            height: 22px;
+            margin-left: -2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-mockup">
+        <div class="phone-notch"></div>
+        
+        <div class="app-content" id="app-content">
+            
+            <!-- Etapa 1: Sonho -->
+            <div id="step-dream" style="height: 100%; display: flex; flex-direction: column;">
+                
+                <div class="mascot-container">
+                    <svg class="mascot-svg" viewBox="185 185 210 235" xmlns="http://www.w3.org/2000/svg">
+                        <path fill="#EC7000" d="M370.58,364.19c-17.88,17.5-50.55,16.82-74.65,17.53-27.42-.52-59.36.88-79.69-15.16-20.76-17.58-19.59-53.02-20.33-79.15-.52-82.81,15.1-98.51,97.98-97.98,26.15.74,61.55-.43,79.15,20.33,16.02,20.28,14.64,52.31,15.16,79.69-.69,24.08-.05,56.8-17.53,74.65l-.1.1Z"/>
+                        <path fill="#EC7000" d="M216.95,411.33c-4.53-11.08-8.91-23.85-12.47-38.18-6.6-26.61-8.32-50.45-8.18-69.43,13.93,24.65,27.86,49.3,41.8,73.96-7.05,11.22-14.1,22.44-21.15,33.65Z"/>
+                        <circle fill="#ffffff" cx="276.48" cy="215.87" r="4.09"/>
+                        <circle fill="#ffffff" cx="315.8" cy="215.87" r="4.09"/>
+                        <path fill="transparent" stroke="#ffffff" stroke-width="4" stroke-miterlimit="10" stroke-linecap="round" d="M247.91,219.96c4.87,4.03,20.66,16.04,44.19,16.85,26.66.92,44.8-13.18,49.25-16.85"/>
+                    </svg>
+                </div>
+                
+                <div class="title-serif">
+                    Eaí, você já teve<br>um sonho?
+                </div>
+                
+                <div class="typewriter-container">
+                    <span id="typewriter-text" style="color: var(--itau-laranja); font-style: normal; font-weight: bold;"></span><span class="cursor">|</span>
+                </div>
+                
+                <div class="input-container">
+                    <input type="text" id="dream-input" placeholder="Ex: Intercâmbio, Carro..." onkeypress="if(event.key === 'Enter') startChat()">
+                    <button class="send-button" onclick="startChat()">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Etapa 2: Chat -->
+            <div id="step-chat" class="hidden" style="height: 100%; display: flex; flex-direction: column;">
+                <div class="title-text" style="margin-top: 10px;">Desenhando seu perfil</div>
+                <div id="chat-history" style="flex: 1; overflow-y: auto; padding-bottom: 100px;"></div>
+                
+                <div class="input-container">
+                    <input type="text" id="chat-input" placeholder="Escreva sua resposta..." onkeypress="if(event.key === 'Enter') sendChatMessage()">
+                    <button class="send-button" onclick="sendChatMessage()">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Etapa 3: Planejamento / Dashboard -->
+            <div id="step-dashboard" class="hidden" style="height: 100%; display: flex; flex-direction: column; position: relative;">
+                
+                <div id="dashboard-content" style="flex: 1; overflow-y: auto; padding-bottom: 100px;">
+                    <!-- Intro -->
+                    <div class="title-text" style="color: var(--itau-laranja);">Podemos te dar um empurrãozinho!</div>
+                    
+                    <div style="text-align: center; margin-bottom: 20px;" id="dream-animation-container">
+                        <div id="dream-img" class="hero-img" style="height: 220px; object-fit: cover;"></div>
+                    </div>
+                    
+                    <div id="ai-dream-text" style="background: white; border-radius: 15px; padding: 15px; font-size: 14px; color: #444; line-height: 1.5; margin-bottom: 20px; border: 1px solid #eee; font-style: italic;">
+                        <!-- Texto gerado pela API entrará aqui -->
+                    </div>
+                    
+                    <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                        <div class="card" style="flex: 1; text-align: center; margin: 0;">
+                            <span style="font-size: 12px; color: #666;">Custo Aprox.</span><br>
+                            <strong style="color: var(--itau-laranja); font-size: 18px;" id="val-sonho-display"></strong>
+                        </div>
+                        <div class="card" style="flex: 1; text-align: center; margin: 0;">
+                            <span style="font-size: 12px; color: #666;">Tempo (Itaú Shop)</span><br>
+                            <strong style="color: var(--itau-laranja); font-size: 18px;" id="tempo-sonho-display"></strong>
+                        </div>
+                    </div>
+
+                    <hr style="border: 0; height: 1px; background: #ddd; margin: 25px 0;">
+
+                    <!-- Bento Box: Raio-X do Mês (Categorias) -->
+                    
+                    
+                    <div class="bento-container" style="background: #f5f5f5; padding: 15px; border-radius: 20px; margin-bottom: 20px;">
+                        <div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px;">
+                            <!-- FIXOS -->
+                            <div style="background: #2a4d9c; border-radius: 20px; padding: 15px; color: white; display: flex; flex-direction: column; justify-content: space-between; min-height: 170px;">
+                                <div style="font-size: 24px; font-weight: bold; font-family: 'Georgia', serif;">Fixos</div>
+                                <div id="val-fixos" style="font-size: 28px; font-family: 'Georgia', serif; font-weight: bold;">R$ 0,00</div>
+                            </div>
+
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <!-- ALIMENTAÇÃO -->
+                                <div style="background: #cc2717; border-radius: 12px; padding: 14px; color: white; flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                                    <div style="font-size: 14px; font-family: 'Georgia', serif;">Alimentação Fora</div>
+                                    <div id="val-alim" style="font-size: 18px; font-family: 'Georgia', serif; font-weight: bold; margin-top: 2px;">R$ 0,00</div>
+                                </div>
+
+                                <!-- ROW 2 -->
+                                <div style="display: flex; gap: 10px; flex: 1;">
+                                    <div style="background: #7cba39; border-radius: 8px; padding: 12px; color: white; flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                                        <div style="font-size: 14px; font-family: 'Georgia', serif; line-height: 1;">Estilo de Vida</div>
+                                        <div id="val-estilo" style="font-size: 14px; font-family: 'Georgia', serif; font-weight: bold; margin-top: 4px;">R$ 0,00</div>
+                                    </div>
+                                    <div style="background: #b04794; border-radius: 8px; padding: 12px; color: white; flex: 1.2; display: flex; flex-direction: column; justify-content: center;">
+                                        <div style="font-size: 14px; font-family: 'Georgia', serif; line-height: 1;">Mercado</div>
+                                        <div id="val-mercado" style="font-size: 14px; font-family: 'Georgia', serif; font-weight: bold; margin-top: 4px;">R$ 0,00</div>
+                                    </div>
+                                </div>
+
+                                <!-- ROW 3 -->
+                                <div style="display: flex; gap: 5px; flex: 0.8;">
+                                    <div style="background: #fceb31; border-radius: 6px; padding: 10px; color: #111; flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                                        <div style="font-size: 10px; font-family: 'Georgia', serif; line-height: 1;">Assinaturas</div>
+                                        <div id="val-assinaturas" style="font-size: 14px; font-family: 'Georgia', serif; font-weight: bold; margin-top: 2px;">0,00</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr style="border: 0; height: 1px; background: #ddd; margin: 25px 0;">
+
+                    
+                    <!-- Footer Mascot/Warning -->
+                    <div style="display: flex; margin-top: 25px; align-items: flex-start; margin-bottom: 25px;">
+                        <svg viewBox="0 250 350 450" style="width: 160px; height: 160px; min-width: 160px;">
+                            <path fill="#ea5a18" d="M262.45,529.66c-14.56,13.9-38.36,13.74-57.97,14.78-17.82.48-36.13.35-54.05.33-27.79-.89-63.81,2-81.54-15.62-18.3-18.81-13.94-66.51-14.84-94.3.1-21.78-.24-41.04,1.52-60.08,2.96-35.54,16.5-49.15,52.1-52.1,31.79-2.39,72.88-1.74,105.34-.81,19.16,1.35,35.99,2.35,49.04,14.13,17.62,17.69,14.73,53.8,15.62,81.54.02,17.91.15,36.23-.33,54.05-1.03,19.62-.88,43.41-14.78,57.97l-.1.1Z"/>
+                            <path fill="#ea5a18" d="M86.49,597.65c-7.39-13.93-15.27-31.64-21.45-52.85-7.78-26.74-10.38-50.56-10.99-68.94,22.56,22.98,45.11,45.96,67.67,68.94-11.74,17.62-23.49,35.23-35.23,52.85Z"/>
+                            <circle fill="#fff" cx="175.66" cy="346.77" r="7.09"/>
+                            <circle fill="#fff" cx="215.93" cy="345.78" r="7.09"/>
+                            <path fill="none" stroke-miterlimit="10" stroke-width="4px" stroke="#8a2f12" d="M147,334.91c5.84.15,11.26-2.54,13.79-7.09,3.55-6.4,1.03-15.87-6.89-20.68"/>
+                            <path fill="none" stroke-miterlimit="10" stroke-width="4px" stroke="#fff" d="M295.47,421.1c-3.68,4.54-4.85,10.48-2.78,15.25,2.91,6.72,11.97,10.48,20.6,7.13"/>
+                            <path fill="none" stroke-miterlimit="10" stroke-width="4px" stroke="#fff" d="M163.58,385.37c22.98-4.6,45.96-9.19,68.94-13.79"/>
+                            <path fill="none" stroke-miterlimit="10" stroke-width="4px" stroke="#943614" d="M70.27,376.67c-7.88,12.72-23.3,41.76-12.51,64.34,20.89,43.71,118.21,17.5,135.96,8.43,3.54-1.81,12.25-6.26,15.7-15.32,2.42-6.36,1.24-12.34,1.11-12.99-1.01-4.83-3.38-8.16-4.73-9.8,4.64-3.58,9.28-7.16,13.92-10.75.96-2.81.96-4.74,0-5.79-2.18-2.39-9.33-.23-21.45,6.47-3.28-6.74-6.68-11.34-8.28-10.81-1.61.54-1.53,6.34,0,13.87-7.63,3.15-16.35,6.14-26.1,8.51-25.63,6.22-48.26,5.69-64.68,3.74"/>
+                            <path fill="none" stroke-miterlimit="10" stroke-width="4px" stroke="#8a2f12" d="M235.59,331.06c-3.36-1.44-7.18-2.85-11.42-4.04-8.13-2.29-15.5-3.17-21.53-3.42"/>
+                        </svg>
+                        <div style="margin-left: 12px; font-size: 18px; color: #333; font-weight: bold; line-height: 1.4; margin-top: 25px;">
+                            Mais de <span id="val-percent" style="color: #ea5a18; font-size: 24px;">X%</span> dos seus gastos são não essenciais.<br>
+                            Você pode abrir mão de algum deles pelo seu sonho novo, que tal?
+                        </div>
+                    </div>
+
+                    <!-- Assinaturas -->
+                    
+                    
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 10 500 780" style="width: 100%; height: auto;">
+    <defs>
+        <style>
+
+      .st-ass-0 {
+        fill: #283388;
+      }
+
+      .st-ass-1 {
+        fill: #b81818;
+      }
+
+      .st-ass-2 {
+        stroke: #f8f7f7;
+      }
+
+      .st-ass-2, .st-ass-3 {
+        stroke-width: 5px;
+      }
+
+      .st-ass-2, .st-ass-3, .st-ass-4, .st-ass-5, .st-ass-6, .st-ass-7 {
+        stroke-miterlimit: 10;
+      }
+
+      .st-ass-2, .st-ass-4, .st-ass-5, .st-ass-6, .st-ass-7 {
+        fill: none;
+      }
+
+      .st-ass-8 {
+        fill: #55b25b;
+      }
+
+      .st-ass-3 {
+        fill: #e74515;
+        stroke: #641a0a;
+      }
+
+      .st-ass-9 {
+        fill: #f8f7f7;
+      }
+
+      .st-ass-10 {
+        font-size: 38.46px;
+      }
+
+      .st-ass-10, .st-ass-11, .st-ass-12, .st-ass-13, .st-ass-14, .st-ass-15, .st-ass-16, .st-ass-17, .st-ass-18, .st-ass-19, .st-ass-20, .st-ass-21, .st-ass-22, .st-ass-23, .st-ass-24 {
+        font-family: Elephant-Regular, Elephant;
+      }
+
+      .st-ass-10, .st-ass-11, .st-ass-14, .st-ass-17, .st-ass-18, .st-ass-19, .st-ass-24 {
+        fill: #ededed;
+      }
+
+      .st-ass-4 {
+        stroke: #8a2f12;
+      }
+
+      .st-ass-4, .st-ass-5, .st-ass-6 {
+        stroke-width: 4px;
+      }
+
+      .st-ass-25, .st-ass-21, .st-ass-23 {
+        fill: #fff;
+      }
+
+      .st-ass-26 {
+        fill: #59c3e6;
+      }
+
+      .st-ass-27 {
+        fill: #969696;
+        opacity: .33;
+      }
+
+      .st-ass-28 {
+        fill: #191919;
+      }
+
+      .st-ass-11 {
+        font-size: 7px;
+      }
+
+      .st-ass-12 {
+        font-size: 28px; font-weight: bold;
+      }
+
+      .st-ass-12, .st-ass-13, .st-ass-15, .st-ass-16, .st-ass-20, .st-ass-22 {
+        fill: #1d1d1b;
+      }
+
+      .st-ass-29 {
+        fill: #009fe3;
+      }
+
+      .st-ass-5 {
+        stroke: #943614;
+      }
+
+      .st-ass-13 {
+        font-size: 8.07px;
+      }
+
+      .st-ass-30 {
+        fill: #7cba39;
+      }
+
+      .st-ass-31 {
+        fill: #589dd6;
+      }
+
+      .st-ass-32 {
+        fill: #fceb31;
+      }
+
+      .st-ass-14 {
+        font-size: 12px;
+      }
+
+      .st-ass-6 {
+        stroke: #fff;
+      }
+
+      .st-ass-33 {
+        fill: #cc2717;
+      }
+
+      .st-ass-34 {
+        fill: #2a4d9c;
+      }
+
+      .st-ass-35 {
+        fill: #fbd5c0;
+        opacity: .58;
+      }
+
+      .st-ass-15 {
+        font-size: 29.57px;
+      }
+
+      .st-ass-36 {
+        display: none;
+      }
+
+      .st-ass-37 {
+        fill: #e74410;
+      }
+
+      .st-ass-16, .st-ass-18, .st-ass-23 {
+        font-size: 24px;
+      }
+
+      .st-ass-38 {
+        fill: #e83f40;
+      }
+
+      .st-ass-39 {
+        fill: #b04794;
+      }
+
+      .st-ass-40 {
+        fill: #ea5a18;
+      }
+
+      .st-ass-17 {
+        font-size: 7.21px;
+      }
+
+      .st-ass-19 {
+        font-size: 8.23px;
+      }
+
+      .st-ass-20 {
+        font-size: 9.9px;
+      }
+
+      .st-ass-41 {
+        fill: #ce1417;
+      }
+
+      .st-ass-42 {
+        fill: #191414;
+      }
+
+      .st-ass-7 {
+        stroke: #282828;
+      }
+
+      .st-ass-21 {
+        font-size: 6.29px;
+      }
+
+      .st-ass-22 {
+        font-size: 9.81px;
+      }
+
+      .st-ass-43 {
+        fill: #fef0e9;
+        opacity: .52;
+      }
+
+      .st-ass-44 {
+        fill: #771137;
+      }
+
+      .st-ass-24 {
+        font-size: 38.23px;
+      }
+    
+        </style>
+    </defs>
+    <g id="Assinaturas_Group">
+        
+    <path class="st-ass-28" d="M100.25,656.68c-3.8,1.55-10.22,1.15-15.24,1.22-5.98,0-13.2,0-19.46,0-2.55,0-5.09,0-7.59,0-6.99-.18-11.22.58-16.2-2.95-5.48-4.09-6.49-10.23-6.42-17.17-.04-5.43-.01-10.46-.02-16.5,0-7.12,0-15.74,0-22.34-.07-7.64.22-14.07,5.46-18.64,4.88-4.47,10.87-3.62,17.86-3.76,6.54,0,13.29,0,19.84,0,4.43,0,8.6-.01,12.69.02,7.02-.13,12.96,1.28,16.59,8.28,2.16,4.32,1.91,9.23,1.99,14.11.02,5.29,0,10.91,0,17.36-.01,7.31.01,13.75,0,19.69-.03,3.37,0,6.47-.63,9.68-1.07,5.17-4.43,9.17-8.8,10.99l-.06.02Z"/>
+    <path class="st-ass-29" d="M43.89,608.12c-.4.78,8.67,10.73,21.73,13.13,14.87,2.73,30.17-5.2,29.93-8.23-.04-.45-.41-.87-.48-.94-1.61-1.76-5.96.39-7.15.94-8.64,3.97-23.02,2.61-29.65,1.15-9.14-2.02-14.11-6.6-14.39-6.04Z"/>
+    <path class="st-ass-29" d="M89.79,606.7c-.15-.88,11.4-6.68,14.63-2.4,3.36,4.46-5.03,16.26-5.75,15.91-.57-.28,3.8-8.1,1.04-11.85-2.61-3.55-9.81-.98-9.93-1.67Z"/>
+    <path class="st-ass-28" d="M484.38,596.87c-.89.98-2.02,1.69-3.41,2.22-2.48.91-5.46,1.19-8.33,1.33-1.85.09-3.81.13-5.73.14-6.93.04-14.39.01-21.22.01-2.86,0-5.83-.03-8.61-.18-3.98-.28-8.56-.55-11.36-3.63-3.15-3.83-3-9.48-3.26-15.38-.09-4.13-.06-9.26-.07-14,0-2.77,0-5.55,0-8.32.02-5.28-.03-9.64.19-14.28.17-3.99.77-9.51,3.22-11.99,1.84-2.22,5.95-3.14,9.16-3.38,4.98-.42,9.38-.31,14.87-.34,2.53,0,5.07,0,7.61,0,4.33,0,9.02-.02,12.8.07,5.39.29,10.57.13,14.07,3.56,2.81,3.07,3.05,8.07,3.32,12.42.14,3.04.16,6.29.17,9.42,0,7.47.02,15.62-.01,23.2-.01,2.1-.05,4.25-.13,6.27-.27,4.53-.4,9.59-3.25,12.84h-.01Z"/>
+    <path class="st-ass-0" d="M433.49,548.44c.12.02,2.4.4,2.42,1.08.02.5-1.19,1.06-2.26,1.02-.12,0-1.85-.09-2.26-1.24-.43-1.19.84-2.71,1.76-3.37,0,0,.39-.28.77-.43,12.04-4.78,26.32,2.81,26.32,2.81,3.01,1.6,18.74,9.96,18.64,21.74,0,.73-.09,3.58-1.67,6.43-3.95,7.15-13.5,7.44-15.84,7.51-3.26.1-5.89-.51-7.49-.98.03.16.17,1.1-.39,1.88-.52.72-1.36.89-1.87.81-1.22-.18-2.31-1.99-2.38-4.52-2.92-1.51-5.05-3.19-6.43-4.43-2.11-1.89-4.63-4.2-4.36-6.59.1-.87.55-1.63.55-1.63.53-.89,1.26-1.3,2.6-1.93,1.72-.8,2.61-1.21,4.39-1.78.89-.28,2.13-.65,3.65-.99.41-7.11,1.11-8.97,1.75-9.04.59-.06,1.32,1.36,1.5,1.71.36.7.54,1.41.7,2.93.11,1.05.21,2.47.18,4.17,1.55-.15,3.62-.18,6.01.27,2.21.41,4.02,1.11,5.38,1.75.14.05,2.18.86,2.65,3.13.04.18.48,2.48-.99,3.84-1.21,1.11-2.72.69-3.67.43-.22-.06-.78-.22-.8-.49,0-.12.1-.23.35-.43.86-.65,1.33-.68,1.74-1.24.13-.18.24-.33.23-.53-.02-.54-.86-.92-1.38-1.14-2.38-.97-4.47-1.15-4.47-1.15-1.48-.13-3.23-.24-5.21-.28.08,3.83.17,7.66.25,11.49,3.57.75,6.47.62,8.38.38,2.13-.26,3.7-.75,4.74-1.13,1.49-.55,2.77-1.03,4.14-2.24.67-.59,1.72-1.53,2.43-3.2.11-.27.59-1.44.67-3.1.03-.56.07-2.43-.97-4.86-1.09-2.55-3.03-4.91-6.87-7.9-1.91-1.48-4.94-3.8-9.65-5.95-3.44-1.57-8.43-3.77-15.12-3.84-3.43-.03-6.25.51-8.13.99Z"/>
+    <path class="st-ass-28" d="M195.05,315.35c-.61.63-1.37,1.09-2.31,1.43-1.68.59-3.7.77-5.65.86-1.25.06-2.58.08-3.89.09-4.69.03-9.75,0-14.38,0-1.94,0-3.95-.02-5.84-.12-2.7-.18-5.8-.36-7.7-2.34-2.13-2.48-2.03-6.13-2.21-9.94-.06-2.67-.04-5.98-.05-9.04,0-1.79,0-3.59,0-5.37.01-3.41-.02-6.23.13-9.23.11-2.58.52-6.14,2.18-7.75,1.24-1.43,4.04-2.03,6.21-2.19,3.38-.27,6.36-.2,10.08-.22,1.71,0,3.44,0,5.16,0,2.94,0,6.12-.02,8.68.05,3.66.18,7.16.08,9.54,2.3,1.91,1.98,2.07,5.21,2.25,8.03.09,1.96.11,4.07.11,6.08,0,4.82.02,10.09,0,14.99,0,1.36-.03,2.74-.09,4.05-.18,2.93-.27,6.19-2.2,8.3h0Z"/>
+    <path class="st-ass-28" d="M260.99,317.34c-2.29.89-6.16.66-9.19.7-3.61,0-7.96,0-11.74,0-1.54,0-3.07,0-4.58,0-4.22-.1-6.77.33-9.77-1.7-3.31-2.35-3.92-5.88-3.87-9.87-.02-3.12,0-6.02-.01-9.49,0-4.09,0-9.05,0-12.84-.04-4.39.13-8.09,3.29-10.72,2.94-2.57,6.56-2.08,10.77-2.16,3.94,0,8.01,0,11.97,0,2.67,0,5.19,0,7.66,0,4.23-.07,7.82.74,10.01,4.76,1.3,2.49,1.15,5.31,1.2,8.11,0,3.04,0,6.27,0,9.98,0,4.2,0,7.91,0,11.32-.02,1.94,0,3.72-.38,5.57-.64,2.97-2.67,5.27-5.31,6.32h-.04Z"/>
+    <path class="st-ass-41" d="M171.77,309.36c.23-.24.33-.6.36-1.04.03-9.02.04-18.06,0-27.08-.08-1.5-1.19-1.44-2.37-1.43-.92.02-2.3-.21-2.55,1.02-.2,9.15-.04,18.35-.06,27.51.03.43.14.79.37,1.02.56.53,1.33.37,2.12.4.7-.03,1.57.13,2.12-.4h0Z"/>
+    <path class="st-ass-41" d="M182.82,309.36c.23-.24.33-.6.36-1.04.03-9.02.04-18.06,0-27.08-.08-1.5-1.19-1.44-2.37-1.43-.92.02-2.3-.21-2.55,1.02-.2,9.15-.04,18.35-.06,27.51.03.43.14.79.37,1.02.56.53,1.33.37,2.12.4.7-.03,1.57.13,2.12-.4h0Z"/>
+    <path class="st-ass-38" d="M167.75,280.29c.32-.47,1.35-.5,1.97-.49.75,0,1.55.07,2.19.52.39.27.69.68.92,1.17,3.4,8.87,6.81,17.78,10.07,26.7.44,1.66-1.2,1.57-2.35,1.57-.82,0-1.81-.06-2.41-.52-.39-.27-.68-.68-.91-1.17-3.24-8.83-6.43-17.71-9.56-26.58-.13-.51-.13-.93.07-1.2h0Z"/>
+    <path class="st-ass-29" d="M254.77,289.58c-.06-.37,5.02-2.8,6.44-1.01,1.48,1.87-2.21,6.83-2.53,6.68-.25-.12,1.68-3.4.46-4.97-1.15-1.49-4.32-.41-4.37-.7Z"/>
+    <path class="st-ass-29" d="M226.99,289.42c-.24.45,5.23,6.17,13.11,7.55,8.97,1.57,18.2-2.99,18.06-4.73-.02-.26-.25-.5-.29-.54-.97-1.01-3.59.22-4.31.54-5.21,2.28-13.89,1.5-17.89.66-5.52-1.16-8.51-3.8-8.68-3.48Z"/>
+    <path class="st-ass-8" d="M295.09,313.91c1.86,1.98,4.49,2.89,7.08,3.38,4.24.76,8.3.74,13.01.78,2.88,0,5.89-.02,8.72-.19,2.92-.18,5.93-.52,8.49-1.5,5.51-1.97,6.96-7.46,7.41-13.23.28-3.21.32-7,.32-10.53-.03-4.05-.08-7.69-.57-11.34-.52-4.06-1.91-8.11-5.25-10.05-4.76-2.85-12.57-2.52-18.37-2.63-2.85,0-5.84.03-8.64.2-4.28.31-8.95.75-12.06,3.84-4.37,4.55-3.86,13.53-4.05,19.96.13,6.45-.44,16.74,3.91,21.3h0Z"/>
+    <path class="st-ass-42" d="M301.49,287.25c-1.24.03-2.27-.96-2.36-2.18-.08-1.12.67-2.18,1.77-2.46,3.32-1.04,8.9-2.33,15.81-1.68,7.23.68,12.69,3.19,15.81,4.91.95.61,1.36,1.81,1.02,2.85-.38,1.16-1.63,1.85-2.84,1.51-2.79-1.62-7.94-4.13-14.84-4.72-6.33-.54-11.41.76-14.36,1.76Z"/>
+    <path class="st-ass-42" d="M302.83,294.96c-1.02-.01-1.86-.75-1.99-1.68-.1-.71.21-1.44.8-1.9,2.48-1.02,7.63-2.75,14.2-2.01,6.38.72,10.96,3.4,13.18,4.91,1.02.37,1.54,1.55,1.18,2.57-.37,1.05-1.56,1.58-2.57,1.12-2.26-1.43-6.61-3.76-12.54-4.39-5.44-.57-9.8.54-12.26,1.37Z"/>
+    <path class="st-ass-42" d="M302.61,299.26s-.77.59-.7,1.51c.05.71.56,1.32,1.26,1.51,2.29-.76,6.54-1.82,11.82-1.06,4.53.65,7.93,2.37,9.91,3.58.83.25,1.68-.1,2.04-.78.37-.71.04-1.48,0-1.56-2.02-1.4-5.93-3.72-11.37-4.52-5.91-.87-10.63.49-12.96,1.34Z"/>
+    <path class="st-ass-28" d="M406.59,315.35c-.61.63-1.37,1.09-2.31,1.43-1.68.59-3.7.77-5.65.86-1.25.06-2.58.08-3.89.09-4.69.03-9.75,0-14.38,0-1.94,0-3.95-.02-5.84-.12-2.7-.18-5.8-.36-7.7-2.34-2.13-2.48-2.03-6.13-2.21-9.94-.06-2.67-.04-5.98-.05-9.04,0-1.79,0-3.59,0-5.37.01-3.41-.02-6.23.13-9.23.11-2.58.52-6.14,2.18-7.75,1.24-1.43,4.04-2.03,6.21-2.19,3.38-.27,6.36-.2,10.08-.22,1.71,0,3.44,0,5.16,0,2.94,0,6.12-.02,8.68.05,3.66.18,7.16.08,9.54,2.3,1.91,1.98,2.07,5.21,2.25,8.03.09,1.96.11,4.07.11,6.08,0,4.82.02,10.09,0,14.99,0,1.36-.03,2.74-.09,4.05-.18,2.93-.27,6.19-2.2,8.3h0Z"/>
+    <path class="st-ass-0" d="M372.1,284.06c.08.01,1.62.26,1.64.7.01.32-.81.69-1.53.66-.08,0-1.25-.06-1.53-.8-.29-.77.57-1.75,1.2-2.17,0,0,.26-.18.52-.28,8.16-3.09,17.84,1.82,17.84,1.82,2.04,1.03,12.7,6.44,12.63,14.05,0,.47-.06,2.32-1.13,4.16-2.68,4.62-9.15,4.8-10.74,4.85-2.21.06-3.99-.33-5.08-.63.02.1.12.71-.26,1.21-.36.47-.92.57-1.27.52-.82-.12-1.57-1.29-1.61-2.92-1.98-.98-3.42-2.06-4.36-2.86-1.43-1.22-3.14-2.71-2.95-4.26.07-.56.37-1.05.37-1.05.36-.57.85-.84,1.76-1.25,1.16-.52,1.77-.78,2.97-1.15.6-.18,1.44-.42,2.47-.64.28-4.6.75-5.8,1.19-5.84.4-.04.9.88,1.02,1.1.25.45.37.91.47,1.9.07.68.14,1.59.12,2.7,1.05-.1,2.45-.12,4.07.17,1.5.27,2.73.71,3.65,1.13.09.03,1.48.56,1.8,2.02.03.12.33,1.6-.67,2.48-.82.72-1.84.45-2.48.28-.15-.04-.53-.14-.54-.32,0-.08.07-.15.24-.28.58-.42.9-.44,1.18-.8.09-.12.16-.21.16-.34-.01-.35-.58-.6-.94-.73-1.62-.63-3.03-.74-3.03-.74-1.01-.08-2.19-.15-3.53-.18.06,2.47.11,4.95.17,7.42,2.42.48,4.39.4,5.68.25,1.44-.17,2.51-.48,3.21-.73,1.01-.35,1.88-.67,2.81-1.45.45-.38,1.17-.99,1.65-2.07.08-.17.4-.93.46-2,.02-.36.05-1.57-.65-3.14-.74-1.65-2.05-3.17-4.66-5.1-1.3-.96-3.35-2.46-6.54-3.84-2.33-1.01-5.71-2.44-10.25-2.48-2.33-.02-4.23.33-5.51.64Z"/>
+    <path class="st-ass-28" d="M383,296.7c-.07,2.18-.15,4.35-.22,6.53-4.14-1.22-6.68-3.33-6.44-4.61.23-1.21,3.04-2.07,6.66-1.92Z"/>
+    <line class="st-ass-7" x1="414.35" y1="253.65" x2="144.4" y2="253.65"/>
+    <rect id="id="ass-bar-0"" class="st-ass-1" x="157.79" y="176.88" width="35.55" height="76.77"/>
+    <rect id="id="ass-bar-1"" class="st-ass-29" x="226.49" y="192.72" width="35.55" height="60.93"/>
+    <rect id="id="ass-bar-2"" class="st-ass-8" x="298.61" y="220.91" width="35.55" height="32.75"/>
+    <rect id="id="ass-bar-3"" class="st-ass-0" x="368.96" y="148.97" width="35.55" height="104.69"/>
+    <text class="st-ass-20" transform="translate(156.83 171.39) scale(1.3 1.3)"><tspan x="0" y="0">20.90</tspan></text>
+    <text class="st-ass-13" transform="translate(232.77 185.77) scale(1.3 1.3)"><tspan x="0" y="0">19.90</tspan></text>
+    <text class="st-ass-13" transform="translate(304.79 215.27) scale(1.3 1.3)"><tspan x="0" y="0">12.90</tspan></text>
+    <text class="st-ass-22" transform="translate(371.8 144.49) scale(1.3 1.3)"><tspan x="0" y="0">29.90</tspan></text>
+    <text class="st-ass-12" transform="translate(176.12 45.00)"><tspan x="0" y="0">Identificamos essas </tspan><tspan x="-16.53" y="32.0">assinaturas mensais:</tspan></text>
+    <text class="st-ass-15" transform="translate(173.66 370.41)"><tspan x="0" y="0"><tspan id="ass-insight-0">Três dos seus </tspan></tspan><tspan x="-8.65" y="35.49"><tspan id="ass-insight-1" x="-8.65" y="35.49">serviços são de </tspan></tspan><tspan x="-37.04" y="70.98"><tspan id="ass-insight-2" x="-37.04" y="70.98">streaming. Que tal </tspan></tspan><tspan x="-17.42" y="106.46">escolher apenas </tspan><tspan x="65.61" y="141.95">um?</tspan></text>
+    <path class="st-ass-37" d="M317.36,747.65c-15.47,15.07-52.28,11.18-75.07,11.99-21.36-.76-56.66,2.59-70.03-14.29-11.32-14.68-9.58-42.21-10.18-60.81.06-22.23-.44-44.59.69-65.54,1.66-29.2,8.4-44.97,40.04-47.8,14.54-1.53,29.43-1.3,45.97-1.37,21.48.77,57.26-2.68,70.62,14.4,8.98,11.96,9.07,29.1,9.82,44.14.42,14.86.28,32.31.3,48.94-.63,20.04,2.19,56.15-12.06,70.24l-.1.1Z"/>
+    <ellipse class="st-ass-9" cx="238.41" cy="619.55" rx="7.68" ry="8.06"/>
+    <ellipse class="st-ass-9" cx="285.93" cy="619.55" rx="7.68" ry="8.06"/>
+    <path class="st-ass-2" d="M245.78,638.51c3.2,6.16,9.31,10.05,15.97,10.15,6.84.1,13.21-3.81,16.5-10.15"/>
+    <path class="st-ass-28" d="M451.87,722.69c-.84.91-1.91,1.58-3.22,2.07-2.33.85-5.15,1.11-7.86,1.24-1.74.08-3.59.12-5.4.13-6.53.04-13.57.01-20,.01-2.69,0-5.5-.03-8.12-.17-3.76-.26-8.07-.52-10.71-3.38-2.97-3.57-2.82-8.83-3.07-14.32-.09-3.85-.06-8.62-.06-13.03,0-2.58,0-5.17,0-7.74.02-4.92-.03-8.97.18-13.3.16-3.71.72-8.85,3.04-11.17,1.73-2.07,5.61-2.93,8.64-3.15,4.7-.39,8.84-.29,14.02-.32,2.39,0,4.78,0,7.17,0,4.08,0,8.51-.02,12.07.07,5.09.27,9.97.12,13.27,3.32,2.65,2.86,2.88,7.51,3.13,11.57.13,2.83.15,5.86.16,8.77,0,6.95.02,14.55-.01,21.6-.01,1.96-.05,3.95-.12,5.84-.26,4.22-.38,8.93-3.06,11.96h0Z"/>
+    <path class="st-ass-41" d="M419.48,714.06c.32-.34.46-.87.5-1.5.04-13,.05-26.03,0-39.03-.11-2.16-1.65-2.07-3.3-2.06-1.28.03-3.2-.31-3.55,1.47-.28,13.19-.06,26.44-.08,39.65.05.63.2,1.14.51,1.48.78.76,1.85.53,2.95.58.97-.04,2.18.18,2.95-.57h.01Z"/>
+    <path class="st-ass-41" d="M434.86,714.06c.32-.34.46-.87.5-1.5.04-13,.05-26.03,0-39.03-.11-2.16-1.65-2.07-3.3-2.06-1.28.03-3.2-.31-3.55,1.47-.28,13.19-.06,26.44-.08,39.65.05.63.2,1.14.51,1.48.78.76,1.85.53,2.95.58.97-.04,2.18.18,2.95-.57h.01Z"/>
+    <path class="st-ass-38" d="M413.89,672.17c.45-.68,1.88-.72,2.74-.7,1.04.01,2.16.1,3.04.75.54.4.96.98,1.28,1.69,4.73,12.79,9.47,25.62,14.01,38.49.61,2.4-1.67,2.26-3.27,2.26-1.14.01-2.51-.08-3.35-.74-.54-.39-.95-.98-1.27-1.69-4.51-12.73-8.94-25.52-13.29-38.31-.18-.73-.19-1.33.1-1.73h0Z"/>
+    <path class="st-ass-3" d="M327.12,712.03c10.01,3.52,22.8,7.03,37.87,8.83,14.12,1.69,26.57,1.46,36.63.56-.45-5.12.88-9.81,3.5-11.01,3.33-1.54,9.86,2.06,12.96,10.72-.65-3.79.28-7.6,2.69-9.55,3.6-2.91,10.57-1.72,14.41,4.47,1.13-3.25,3.41-5.72,6.04-6.01,4.13-.45,7.11,4.71,8.08,7.83,1.61,5.17-.65,9.95-1.14,10.93-4.12,8.14-15.81,9.61-28.76,11.01-32.06,3.45-48.1,5.17-57.37,4.21-11.03-1.14-26.46-3.85-44.05-10.75"/>
+    <path class="st-ass-3" d="M319.61,653.62c14.04-2.75,31.6-7.17,51.39-14.49,18.54-6.87,64.72-38.48,67-41.68,3.42-4.8,12.72-7.87,19.98-4.5.16-3.63,2.09-7.25,5.31-9.09,5.06-2.88,10.84.06,13.28,2.33,4.06,3.76,3.06,9.46,2.81,10.65-2.04,9.88-16.26,18.19-32.12,27.17-39.25,22.24-58.87,33.36-70.98,38.01-14.41,5.53-35,12.24-59.96,16.43"/>
+    <path class="st-ass-28" d="M448.53,575.98c-.08,2.54-.16,5.09-.24,7.63-4.62-1.43-7.45-3.89-7.18-5.39.25-1.42,3.39-2.43,7.42-2.25Z"/>
+    <path class="st-ass-3" d="M166.56,649.63c-10.01,3.52-22.8,7.03-37.87,8.83-14.12,1.69-26.57,1.46-36.63.56.45-5.12-.88-9.81-3.5-11.01-3.33-1.54-9.86,2.06-12.96,10.72.65-3.79-.28-7.6-2.69-9.55-3.6-2.91-10.57-1.72-14.41,4.47-1.13-3.25-3.41-5.72-6.04-6.01-4.13-.45-7.11,4.71-8.08,7.83-1.61,5.17.65,9.95,1.14,10.93,4.12,8.14,15.81,9.61,28.76,11.01,32.06,3.45,48.1,5.17,57.37,4.21,11.03-1.14,26.46-3.85,44.05-10.75"/>
+  
+    </g>
+</svg>
+
+                    <div id="streaming-selection" style="text-align: center; margin-top: 20px; padding: 10px;">
+                        <p style="font-size: 14px; font-weight: bold; color: #333; margin-bottom: 15px;">
+                            Escolha um serviço de streaming para manter. Cancelaremos os outros desde já!
+                        </p>
+                        <div style="display: flex; justify-content: center; gap: 15px; margin-bottom: 20px;">
+                            <!-- Netflix -->
+                            <div onclick="keepStreaming(this, 'Netflix', 20.90)" style="cursor: pointer; background: #222; border-radius: 12px; width: 65px; height: 65px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px rgba(0,0,0,0.2); transition: transform 0.2s;" class="stream-btn">
+                                <span style="color: #E50914; font-size: 32px; font-weight: 900; font-family: sans-serif;">N</span>
+                            </div>
+                            <!-- Prime -->
+                            <div onclick="keepStreaming(this, 'Prime Video', 19.90)" style="cursor: pointer; background: #222; border-radius: 12px; width: 65px; height: 65px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px rgba(0,0,0,0.2); transition: transform 0.2s;" class="stream-btn">
+                                <span style="color: #00A8E1; font-size: 22px; font-weight: bold; font-family: sans-serif; font-style: italic;">prime</span>
+                            </div>
+                            <!-- Disney -->
+                            <div onclick="keepStreaming(this, 'Disney+', 29.90)" style="cursor: pointer; background: #222; border-radius: 12px; width: 65px; height: 65px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px rgba(0,0,0,0.2); transition: transform 0.2s;" class="stream-btn">
+                                <span style="color: #113CCF; font-size: 28px; font-weight: bold; font-family: serif;">D+</span>
+                            </div>
+                        </div>
+                        <div id="streaming-result" style="display: none; background: #e8f5e9; color: #2e7d32; padding: 15px; border-radius: 8px; font-size: 15px; font-weight: bold; border: 1px solid #c8e6c9;">
+                        </div>
+                    </div>
+                    
+                    <hr style="border: 0; height: 1px; background: #ddd; margin: 25px 0;">
+
+                    <!-- Delivery -->
+                    <div class="title-text" style="font-family: 'Georgia', serif; font-size: 22px; font-weight: bold; color: #000000; margin-bottom: 10px;">Vamos falar de Delivery?</div>
+                    <div class="highlight-text" style="font-family: 'Georgia', serif; font-style: italic; margin-bottom: 20px; color: #555;">Comparamos seus gastos em delivery, comendo fora e no mercado.</div>
+                    <div id="delivery-svg-container" style="display: flex; justify-content: center; align-items: center; flex-direction: column; width: 100%;">
+                        <!-- SVG will be injected here -->
+                    </div>
+                    
+<div style="background: #fff3e0; padding: 15px; border-radius: 12px; margin-top: 20px; text-align: left; border-left: 4px solid #EC7000;">
+    <p style="font-size: 14px; font-weight: 500; color: #333; margin-bottom: 10px; line-height: 1.4;">
+        Habilite nossas notificações preventivas, que identificam padrões de consumo, e enviam alertas para você lembrar do seu objetivo!
+    </p>
+    <p id="delivery-dream-text" style="font-size: 14px; font-weight: bold; color: #EC7000; margin-bottom: 15px; line-height: 1.4;">
+        Se você quer atingir seu sonho, algumas sextas vão ficar sem Sextou, mas vai valer a pena!
+    </p>
+    
+    <label style="display: flex; align-items: center; cursor: pointer; justify-content: flex-end;">
+        <span id="notif-status" style="margin-right: 10px; font-size: 13px; font-weight: bold; color: #666;">Notificações Desativadas</span>
+        <div style="position: relative;">
+            <input type="checkbox" id="notif-toggle" style="appearance: none; width: 45px; height: 24px; background: #ccc; border-radius: 24px; outline: none; cursor: pointer; transition: 0.3s;" onchange="
+                if(this.checked) {
+                    this.style.background = '#2ca02c';
+                    document.getElementById('notif-status').innerText = 'Notificações Ativadas';
+                    document.getElementById('notif-status').style.color = '#2ca02c';
+                    alert('As notificações inteligentes de alerta foram ativadas com sucesso!');
+                } else {
+                    this.style.background = '#ccc';
+                    document.getElementById('notif-status').innerText = 'Notificações Desativadas';
+                    document.getElementById('notif-status').style.color = '#666';
+                }
+            ">
+            <div style="position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: white; border-radius: 50%; transition: 0.3s; pointer-events: none;" id="notif-dot"></div>
+        </div>
+        <style>
+            #notif-toggle:checked + #notif-dot { transform: translateX(21px); }
+        </style>
+    </label>
+</div>
+
+                    
+                    
+                    <div style="background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%); padding: 20px; border-radius: 12px; margin-top: 30px; margin-bottom: 30px; text-align: center; border: 1px solid #ddd; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                        <p style="font-size: 13px; font-weight: bold; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;">
+                            🤖 IA de Previsão de Gastos
+                        </p>
+                        <p style="font-size: 16px; color: #333; font-weight: 500; margin-bottom: 10px;">
+                            Projetamos que no próximo mês você gastará 
+                            <strong style="font-size: 20px; color: #d32f2f;">R$ 2.131,95</strong>.
+                        </p>
+                        <p style="font-size: 16px; font-weight: bold; color: #EC7000;">
+                            Vamos abaixar esse valor!
+                        </p>
+                    </div>
+<hr style="border: 0; height: 1px; background: #ddd; margin: 25px 0;">
+                    <div class="title-text" style="font-family: 'Georgia', serif; font-size: 22px; font-weight: bold; color: #000000; margin-bottom: 10px;">Ações do Agente Transacional</div>
+<p style="font-size: 13px; color: #666; margin-bottom: 15px;">Como um robô autônomo conectado ao Open Finance, posso executar ações para garantir sua meta. Teste alguns comandos:</p>
+
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;">
+    <button onclick="document.getElementById('dashboard-chat-input').value='cancela minha netflix'; sendDashboardChatMessage();" style="font-size: 12px; padding: 6px 12px; background: #fff; border: 1px solid #EC7000; color: #EC7000; border-radius: 20px; font-weight: bold;">❌ Cancelar Assinaturas</button>
+    <button onclick="document.getElementById('dashboard-chat-input').value='bloquear meu cartão para delivery'; sendDashboardChatMessage();" style="font-size: 12px; padding: 6px 12px; background: #fff; border: 1px solid #EC7000; color: #EC7000; border-radius: 20px; font-weight: bold;">🔒 Bloquear Cartão FDS</button>
+    <button onclick="document.getElementById('dashboard-chat-input').value='investir o dinheiro que sobrou'; sendDashboardChatMessage();" style="font-size: 12px; padding: 6px 12px; background: #fff; border: 1px solid #EC7000; color: #EC7000; border-radius: 20px; font-weight: bold;">💸 Transferir Sobra p/ CDB</button>
+    <button onclick="document.getElementById('dashboard-chat-input').value='quero aumentar meu limite'; sendDashboardChatMessage();" style="font-size: 12px; padding: 6px 12px; background: #fff; border: 1px solid #EC7000; color: #EC7000; border-radius: 20px; font-weight: bold;">💳 Aumentar meu Limite</button>
+</div>
+
+<div id="dashboard-chat-history"></div>
+
+                    <button class="secondary" onclick="showOpenFinance()" style="margin-top: 30px;">Explorar Open Finance & Gastos Invisíveis</button>
+                    <button onclick="location.reload()" style="margin-top: 15px; margin-bottom: 30px;">Novo Planejamento</button>
+                </div>
+                
+                <div class="input-container">
+                    <input type="text" id="dashboard-chat-input" placeholder="O que achou do plano? Fale comigo..." onkeypress="if(event.key === 'Enter') sendDashboardChatMessage()">
+                    <button class="send-button" onclick="sendDashboardChatMessage()">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                        </svg>
+                    </button>
+                </div>
+            
+            <!-- Etapa 4: Open Finance & Gastos Invisíveis -->
+            <div id="step-open-finance" class="hidden" style="height: 100%; display: flex; flex-direction: column; overflow-y: auto;">
+                
+                <!-- Cabeçalho & Conectividade -->
+                <div style="background-color: #f0f4f8; padding: 15px; border-radius: 10px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between;">
+                    <div>
+                        <strong style="color: #333; font-size: 16px;">Itaú + 2 contas conectadas</strong>
+                        <div style="font-size: 12px; color: #666; margin-top: 3px;">Open Finance Ativo</div>
+                    </div>
+                    <div style="background-color: #2ca02c; color: white; font-size: 10px; padding: 4px 8px; border-radius: 20px; font-weight: bold;">AO VIVO</div>
+                </div>
+
+                <!-- Card Hero: Raio-X -->
+                <div class="title-text">Raio-X de Gastos (Inteligência Artificial)</div>
+                <div class="card" style="margin-bottom: 20px;">
+                    <p style="text-align: center; color: #666; margin-bottom: 10px; font-size: 13px;">Distribuição entre Essencial, Estilo, Investimentos e Impulso.</p>
+                    <div id="raiox-chart" class="chart-container" style="height: 280px;"></div>
+                    <div style="text-align: center; margin-top: 10px;">
+                        <span style="font-size: 14px; color: #555;">Gasto Total:</span>
+                        <strong id="total-raiox-gasto" style="font-size: 18px; color: var(--itau-laranja);">R$ 4.250,00</strong>
+                    </div>
+                </div>
+
+                <!-- Banner Gastos Invisíveis -->
+                <div style="background-color: #FFF3CD; border-left: 5px solid #FFC107; padding: 15px; border-radius: 5px; margin-bottom: 25px;">
+                    <div style="display: flex; align-items: center; margin-bottom: 8px;">
+                        <span style="font-size: 20px; margin-right: 10px;">⚠️</span>
+                        <strong style="color: #856404; font-size: 15px;">Atenção: Gastos Invisíveis</strong>
+                    </div>
+                    <p style="color: #856404; font-size: 13px; line-height: 1.4; margin: 0;">
+                        Identificamos <b>R$ 340,00</b> em pequenos gastos frequentes este mês (ex: cafés, corridas curtas).
+                    </p>
+                    <div style="margin-top: 12px;">
+                        <button style="background: transparent; border: 1px solid #856404; color: #856404; font-size: 12px; padding: 6px 12px; height: auto;" onclick="alert('iFood & Delivery: 14 compras abaixo de R$ 25,00 (Total R$ 280,00)\nUber: 18 corridas (Total R$ 234,00)')">Ver Detalhamento (Vazamento)</button>
+                    </div>
+                </div>
+
+                <!-- Ações Rápidas -->
+                <div style="display: flex; gap: 10px; margin-bottom: 25px;">
+                    <button class="secondary" style="flex: 1; font-size: 12px; padding: 14px;">Ver Extrato Limpo</button>
+                    <button class="secondary" style="flex: 1; font-size: 12px; padding: 14px;">Ajustar Categorias</button>
+                </div>
+
+                <!-- Extrato Inteligente -->
+                <div class="title-text">Extrato Inteligente</div>
+                <div class="card" style="padding: 14px;">
+                    <!-- Transação 1 -->
+                    <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 10px;">
+                        <div style="display: flex; align-items: center;">
+                            <div style="width: 35px; height: 35px; background: #000; color: #fff; display: flex; align-items: center; justify-content: center; border-radius: 50%; margin-right: 12px; font-weight: bold; font-size: 10px;">UBER</div>
+                            <div>
+                                <div style="font-weight: bold; font-size: 14px; color: #333;">Uber</div>
+                                <div style="font-size: 11px; color: #888;">Gasto Invisível • Itaú</div>
+                            </div>
+                        </div>
+                        <strong style="color: #333;">R$ 18,90</strong>
+                    </div>
+                    
+                    <!-- Transação 2 -->
+                    <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 10px;">
+                        <div style="display: flex; align-items: center;">
+                            <div style="width: 35px; height: 35px; background: #EA1D2C; color: #fff; display: flex; align-items: center; justify-content: center; border-radius: 50%; margin-right: 12px; font-weight: bold; font-size: 10px;">iFood</div>
+                            <div>
+                                <div style="font-weight: bold; font-size: 14px; color: #333;">iFood</div>
+                                <div style="font-size: 11px; color: #888;">Consumo Impulsivo • Nubank</div>
+                            </div>
+                        </div>
+                        <strong style="color: #333;">R$ 24,50</strong>
+                    </div>
+
+                    <!-- Transação 3 -->
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <div style="display: flex; align-items: center;">
+                            <div style="width: 35px; height: 35px; background: #6F4E37; color: #fff; display: flex; align-items: center; justify-content: center; border-radius: 50%; margin-right: 12px; font-size: 16px;">☕</div>
+                            <div>
+                                <div style="font-weight: bold; font-size: 14px; color: #333;">Cafeteria X</div>
+                                <div style="font-size: 11px; color: #888;">Estilo de Vida • Itaú</div>
+                            </div>
+                        </div>
+                        <strong style="color: #333;">R$ 18,00</strong>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px; margin-bottom: 20px;">
+                    <button onclick="document.getElementById('step-open-finance').classList.add('hidden'); document.getElementById('step-dashboard').classList.remove('hidden');">Voltar ao Plano</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+                function showOpenFinance() {
+            document.getElementById('step-dashboard').classList.add('hidden');
+            document.getElementById('step-open-finance').classList.remove('hidden');
+
+            let valEssencial = 1800, valEstilo = 1200, valImpulso = 750, valInvest = 500;
+            let total = 4250;
+            
+            if (window.planningData && window.planningData.treemap) {
+                const labels = window.planningData.treemap.labels;
+                const vals = window.planningData.treemap.values;
+                valEssencial = 0; valEstilo = 0; valImpulso = 0; valInvest = 100;
+                
+                for (let i = 0; i < labels.length; i++) {
+                    const l = labels[i];
+                    const v = vals[i];
+                    if (l === 'Fixos' || l === 'Mercado (Essencial)') valEssencial += v;
+                    else if (l === 'Estilo de Vida' || l === 'Assinaturas') valEstilo += v;
+                    else if (l === 'Alimentação Fora' || l === 'Outros') valImpulso += v;
+                }
+                total = valEssencial + valEstilo + valImpulso + valInvest;
+            }
+
+            const dataRaiox = [{
+                values: [valEssencial, valEstilo, valInvest, valImpulso],
+                labels: ['Essencial', 'Estilo de Vida', 'Investimentos', 'Impulso'],
+                type: 'pie',
+                marker: { colors: ['#2ca02c', '#1f77b4', '#9467bd', '#d62728'] },
+                textinfo: 'percent'
+            }];
+            
+            document.getElementById('total-raiox-gasto').textContent = total.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+
+            Plotly.newPlot('raiox-chart', dataRaiox, {
+                margin: { t: 10, b: 10, l: 10, r: 10 },
+                showlegend: true,
+                legend: { orientation: 'h', y: -0.2 }
+            });
+        }
+        const goals = [
+            "Meu sonho é fazer uma viagem",
+            "Meu sonho é comprar uma moto",
+            "Meu sonho é comprar um carro",
+            "Meu sonho é ter uma reserva de emergência",
+            "Meu sonho é comprar uma casa",
+            "Meu sonho é comprar um computador",
+            "Meu sonho é trocar de celular",
+            "Meu sonho é cuidar da minha saúde",
+            "Meu sonho é começar a investir",
+            "Meu sonho é investir nos meus estudos",
+            "Meu sonho é ajudar a minha família"
+        ];
+        
+        let goalIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        let typeSpeed = 50;
+        let typingTimeout;
+
+        function typeWriter() {
+            const currentGoal = goals[goalIndex];
+            const textElement = document.getElementById('typewriter-text');
+            
+            if (!textElement) return;
+
+            if (isDeleting) {
+                textElement.innerText = currentGoal.substring(0, charIndex - 1);
+                charIndex--;
+                typeSpeed = 25; // Speed for deleting
+            } else {
+                textElement.innerText = currentGoal.substring(0, charIndex + 1);
+                charIndex++;
+                typeSpeed = 60; // Speed for typing
+            }
+            
+            if (!isDeleting && charIndex === currentGoal.length) {
+                isDeleting = true;
+                typeSpeed = 1200; // Pause when phrase is complete
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                goalIndex = (goalIndex + 1) % goals.length;
+                typeSpeed = 400; // Pause before new phrase
+            }
+            
+            typingTimeout = setTimeout(typeWriter, typeSpeed);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(typeWriter, 1000);
+        });
+
+        let dream = "";
+        let answers = [];
+        let sessionId = Math.random().toString(36).substring(7);
+        
+        function scrollToBottom() {
+            const chatHistory = document.getElementById('chat-history');
+            if(chatHistory && !chatHistory.parentElement.classList.contains('hidden')){
+                chatHistory.scrollTo(0, chatHistory.scrollHeight);
+            } else {
+                const el = document.getElementById('app-content');
+                el.scrollTo(0, el.scrollHeight);
+            }
+        }
+
+        function appendChat(role, text) {
+            const history = document.getElementById('chat-history');
+            const div = document.createElement('div');
+            div.className = role === 'bot' ? 'chat-bubble-bot' : 'chat-bubble-user';
+            div.innerHTML = text;
+            history.appendChild(div);
+            scrollToBottom();
+        }
+
+        function startChat() {
+            const input = document.getElementById('dream-input').value;
+            if(!input) return;
+            dream = input;
+            
+            document.getElementById('step-dream').classList.add('hidden');
+            document.getElementById('step-chat').classList.remove('hidden');
+            
+            // Inicia mandando a primeira request pro backend
+            fetchChat(dream);
+        }
+
+        function sendChatMessage() {
+            const inputEl = document.getElementById('chat-input');
+            const text = inputEl.value;
+            if(!text) return;
+            
+            answers.push(text);
+            appendChat('user', text);
+            inputEl.value = "";
+            
+            fetchChat(text);
+        }
+
+        function fetchChat(msg) {
+            fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ session_id: sessionId, message: msg })
+            })
+            .then(res => res.json())
+            .then(data => {
+                window.planningData = data;
+                if (data.response === "PLANO_PRONTO") {
+                    appendChat('bot', "Tudo anotado! O Itaú está montando seu plano...");
+                    setTimeout(() => generateDashboard(), 1500);
+                } else {
+                    appendChat('bot', data.response);
+                }
+            });
+        }
+
+        function generateDashboard() {
+            document.getElementById('step-chat').classList.add('hidden');
+            document.getElementById('step-dashboard').classList.remove('hidden');
+
+            fetch('/api/planning_data', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ dream: dream, answers: answers })
+            })
+            .then(res => res.json())
+            .then(data => {
+                window.planningData = data;
+                // Preencher textos
+                // Carregar Animação SVG
+                // Carregar Animação SVG
+                fetch('/static/animaçaocelular.svg')
+                    .then(res => res.text())
+                    .then(svgText => {
+                        // Força a cor laranja Itaú exata, usando Hexadecimal em vez de var para evitar bugs no SVG nativo
+                        svgText = svgText.replace(/#ed6d1d/gi, '#EC7000');
+                        
+                        const container = document.getElementById('dream-animation-container');
+                        container.innerHTML = svgText;
+                        const svgElement = container.querySelector('svg');
+                        
+                        if (svgElement) {
+                            // Deixa bem maior
+                            svgElement.style.height = '280px';
+                            svgElement.style.width = '100%';
+                            svgElement.style.overflow = 'visible';
+                            
+                            const frames = Array.from(svgElement.querySelectorAll('g'));
+                            frames.forEach(f => f.style.display = 'block'); // Mostrar todos para calcular bounding box
+                            
+                            setTimeout(() => {
+                                if(frames.length === 0) return;
+                                
+                                // O viewBox (Câmera) agora é fixo e travado no primeiro frame
+                                const baseBbox = frames[0].getBBox();
+                                svgElement.setAttribute('viewBox', `${baseBbox.x - 10} ${baseBbox.y - 10} ${baseBbox.width + 20} ${baseBbox.height + 20}`);
+                                
+                                // Para anular a oscilação, vamos usar o path da classe .cls-4 como âncora absoluta
+                                // pois ele mantém o formato exato em todos os frames (não sofre deformação).
+                                const anchor0 = frames[0].querySelector('.cls-4').getBBox();
+                                
+                                frames.forEach(f => {
+                                    // Força a cor laranja em todos os elementos de preenchimento para garantir que não fique rosa
+                                    f.querySelectorAll('.cls-1, .cls-2, .cls-3').forEach(el => {
+                                        el.style.fill = '#EC7000';
+                                    });
+
+                                    const anchorI = f.querySelector('.cls-4').getBBox();
+                                    
+                                    // Calcula a diferença exata
+                                    const dx = anchor0.x - anchorI.x;
+                                    const dy = anchor0.y - anchorI.y;
+                                    
+                                    // Move o frame inteiro
+                                    f.setAttribute('transform', `translate(${dx}, ${dy})`);
+                                    f.style.display = 'none';
+                                });
+                                
+                                let currentFrame = 0;
+                                setInterval(() => {
+                                    frames[currentFrame].style.display = 'none';
+                                    currentFrame = (currentFrame + 1) % frames.length;
+                                    frames[currentFrame].style.display = 'block';
+                                }, 100);
+                            }, 50);
+                        }
+                    });
+                
+                // Texto de inteligência artificial gerado
+                document.getElementById('ai-dream-text').innerHTML = data.resumo.texto_sonho.replace(/\n/g, '<br>');
+
+                // Tempo estimado em intervalo (100% a 70% de poupança)
+                document.getElementById('val-sonho-display').innerText = `U$ ${data.valor_sonho}`;
+                document.getElementById('tempo-sonho-display').innerText = `${data.resumo.meses_com_cdb_100} a ${data.resumo.meses_com_cdb_70} meses`;
+
+                // Resumo Financeiro
+                
+                
+                
+                
+                
+                                if (document.getElementById('ass-total')) document.getElementById('ass-total').innerText = data.assinaturas.total_mensal.toFixed(2);
+                
+                
+
+                
+
+                
+
+                // 3. Delivery vs Mercado (SVG Semi-Circle)
+                if (data.delivery && data.delivery.valores.length === 3) {
+                    const vals = data.delivery.valores;
+                    const labels = data.delivery.labels; // ['Delivery', 'Comendo Fora', 'Mercado']
+                    const total = vals[0] + vals[1] + vals[2];
+                    
+                    // Colors
+                    const colors = ['#E50914', '#EC7000', '#2ca02c']; 
+                    
+                    // Angles
+                    let currentAngle = -180; // Start at left (-180 deg)
+                    
+                    let paths = '';
+                    let legend = '<div style="display: flex; justify-content: space-around; width: 100%; margin-top: 15px; font-size: 13px;">';
+                    
+                    // Polar to Cartesian function
+                    function polarToCartesian(centerX, centerY, radius, angleInDegrees) {
+                        var angleInRadians = (angleInDegrees) * Math.PI / 180.0;
+                        return {
+                            x: centerX + (radius * Math.cos(angleInRadians)),
+                            y: centerY + (radius * Math.sin(angleInRadians))
+                        };
+                    }
+                    
+                    for (let i = 0; i < 3; i++) {
+                        let sweepAngle = (vals[i] / total) * 180; // Semi-circle is 180 total
+                        if (sweepAngle === 0) continue;
+                        
+                        let startAngle = currentAngle;
+                        let endAngle = currentAngle + sweepAngle;
+                        
+                        let start = polarToCartesian(150, 150, 100, startAngle);
+                        let end = polarToCartesian(150, 150, 100, endAngle);
+                        
+                        let largeArcFlag = sweepAngle <= 180 ? "0" : "1";
+                        
+                        // We sweep clockwise, so flag is 1
+                        let d = "M " + start.x + " " + start.y + " A 100 100 0 " + largeArcFlag + " 1 " + end.x + " " + end.y;
+                        
+                        paths += '<path d="' + d + '" fill="none" stroke="' + colors[i] + '" stroke-width="45" />';
+                        
+                        currentAngle += sweepAngle;
+                        
+                        legend += '<div style="display: flex; flex-direction: column; align-items: center; width: 33%; text-align: center;">';
+                        legend += '<div style="width: 12px; height: 12px; background-color: ' + colors[i] + '; border-radius: 50%; margin-bottom: 5px;"></div>';
+                        legend += '<span style="font-weight: bold; color: #333; line-height: 1.2;">' + labels[i] + '</span>';
+                        legend += '<span style="color: #666;">R$ ' + vals[i].toFixed(2).replace('.', ',') + '</span>';
+                        legend += '</div>';
+                    }
+                    legend += '</div>';
+                    
+                    let svgHTML = '<svg viewBox="0 20 300 150" style="width: 100%; max-width: 350px;">';
+                    svgHTML += paths;
+                    svgHTML += '<text x="150" y="145" text-anchor="middle" font-size="28" font-family="Georgia, serif" font-weight="bold" fill="#333">R$ ' + total.toFixed(2).replace('.', ',') + '</text>';
+                    svgHTML += '<text x="150" y="115" text-anchor="middle" font-size="14" fill="#666">Total</text>';
+                    svgHTML += '</svg>';
+                    
+                    const container = document.getElementById('delivery-svg-container');
+                    if(container) {
+                        container.innerHTML = svgHTML + legend;
+                    }
+                                        const dreamTextEl = document.getElementById('delivery-dream-text');
+                    if (dreamTextEl && data.dream) {
+                        let cleanDream = data.dream.toLowerCase();
+                        if (cleanDream.startsWith("meu sonho é ")) {
+                            cleanDream = cleanDream.substring(12);
+                        } else if (cleanDream.startsWith("meu sonho e ")) {
+                            cleanDream = cleanDream.substring(12);
+                        }
+                        dreamTextEl.innerText = "Se você quer " + cleanDream + ", algumas sextas vão ficar sem Sextou, mas vai valer a pena!";
+                    }
+                }
+
+                // 4. Popula o Bento Box de Raio-X do Mês (Categorias)
+                // data.treemap possui labels e values (Macro_Category -> Valor_Mensal)
+                const macroLabels = data.treemap.labels;
+                const macroValues = data.treemap.values;
+                
+                let valFixos = 0, valAlim = 0, valEstilo = 0, valMercado = 0, valAssinaturas = 0;
+                let totalGasto = 0;
+                let totalNaoEssencial = 0;
+
+                for (let i = 0; i < macroLabels.length; i++) {
+                    const label = macroLabels[i];
+                    const val = macroValues[i];
+                    totalGasto += val;
+                    
+                    if (label === 'Fixos') valFixos = val;
+                    else if (label === 'Alimentação Fora') { valAlim = val; totalNaoEssencial += val; }
+                    else if (label === 'Estilo de Vida') { valEstilo = val; totalNaoEssencial += val; }
+                    else if (label === 'Mercado (Essencial)') valMercado = val;
+                    else if (label === 'Assinaturas') { valAssinaturas = val; totalNaoEssencial += val; }
+                    else if (label === 'Outros') totalNaoEssencial += val;
+                }
+                
+                const fmt = val => val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                
+                document.getElementById('val-fixos').textContent = fmt(valFixos);
+                document.getElementById('val-alim').textContent = fmt(valAlim);
+                document.getElementById('val-estilo').textContent = fmt(valEstilo);
+                document.getElementById('val-mercado').textContent = fmt(valMercado);
+                document.getElementById('val-assinaturas').textContent = fmt(valAssinaturas);
+                
+                // Calcula a % de gastos não essenciais
+                if (totalGasto > 0) {
+                    const percent = Math.round((totalNaoEssencial / totalGasto) * 100);
+                    document.getElementById('val-percent').textContent = percent + '%';
+                }
+
+                
+                // Atualiza o SVG Dinâmico de Assinaturas
+                if (data.assinaturas && data.assinaturas.categorias) {
+                    const max_h = 170;
+                    const max_val = Math.max(...data.assinaturas.valores, 30);
+                    const scale = max_h / max_val;
+                    
+                    const bar_xs = [157.79, 226.49, 298.61, 368.96];
+                    const txt_xs = [156.83, 232.77, 304.79, 371.80];
+                    const base_y = 253.65;
+                    
+                    for (let i = 0; i < 4; i++) {
+                        const bar = document.getElementById('ass-bar-' + i);
+                        const txt = document.getElementById('ass-txt-' + i);
+                        if (!bar || !txt) continue;
+                        
+                        if (i < data.assinaturas.valores.length) {
+                            const val = data.assinaturas.valores[i];
+                            const h = val * scale;
+                            const y = base_y - h;
+                            
+                            bar.setAttribute('height', h);
+                            bar.setAttribute('y', y);
+                            
+                            txt.textContent = val.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                            txt.setAttribute('transform', `translate(${txt_xs[i]} ${y - 5}) scale(1.3 1.3)`);
+                            
+                            bar.style.display = 'block';
+                            txt.style.display = 'block';
+                        } else {
+                            bar.style.display = 'none';
+                            txt.style.display = 'none';
+                        }
+                    }
+                    
+                    const insight1 = document.getElementById('ass-insight-0');
+                    const insight2 = document.getElementById('ass-insight-1');
+                    const insight3 = document.getElementById('ass-insight-2');
+                    if (insight1 && insight2 && insight3) {
+                        insight1.textContent = `${data.assinaturas.categorias.length} dos seus `;
+                        insight2.textContent = 'serviços são de ';
+                        insight3.textContent = 'assinatura. Que tal ';
+                    }
+                }
+                
+                // 5. Gráfico Semana do Mês (Bar Chart)
+                const traceWeek = [{
+                    x: data.week_of_month.labels,
+                    y: data.week_of_month.values,
+                    type: 'bar',
+                    marker: { color: '#EC7000' }
+                }];
+                
+
+                // 6. Projeção Prophet (Line Chart)
+                const traceHistorical = {
+                    x: data.forecast.historical_dates,
+                    y: data.forecast.historical_y,
+                    mode: 'lines+markers',
+                    name: 'Histórico',
+                    line: { color: '#888' }
+                };
+                const traceForecast = {
+                    x: data.forecast.dates,
+                    y: data.forecast.yhat,
+                    mode: 'lines+markers',
+                    name: 'Projeção (IA)',
+                    line: { color: '#EC7000', dash: 'dot' }
+                };
+                
+            });
+        }
+
+        function appendDashboardChat(role, text) {
+            const hist = document.getElementById('dashboard-chat-history');
+            const align = role === 'user' ? 'right' : 'left';
+            const bg = role === 'user' ? 'var(--itau-laranja)' : '#e5e5ea';
+            const color = role === 'user' ? 'white' : 'black';
+            const msgHtml = `<div style="text-align: ${align}; margin-bottom: 10px;">
+                                <div class="chat-bubble" style="background-color: ${bg}; color: ${color};">
+                                    ${text}
+                                </div>
+                             </div>`;
+            hist.innerHTML += msgHtml;
+            const content = document.getElementById('dashboard-content');
+            content.scrollTo(0, content.scrollHeight);
+        }
+
+        function sendDashboardChatMessage() {
+            const input = document.getElementById('dashboard-chat-input');
+            const msg = input.value.trim();
+            if(!msg) return;
+            
+            appendDashboardChat('user', msg);
+            input.value = '';
+            
+            setTimeout(() => {
+                let msgLower = msg.toLowerCase();
+                let botReply = '';
+
+                if (msgLower.includes('cancelar') || msgLower.includes('cancela') || msgLower.includes('netflix') || msgLower.includes('assinatura')) {
+                    botReply = `Identifiquei que você paga o <strong>Amazon Prime (R$ 19,90)</strong> mas não acessa a plataforma há 3 meses.<br><br>Posso executar o cancelamento automático agora mesmo direto no seu cartão Itaú?<div style="margin-top: 15px; display: flex; gap: 10px;"><button onclick="this.innerHTML='✔️ Cancelamento Confirmado!'; this.style.background='#2ca02c'; this.style.color='white';" style="flex:1; padding: 10px; font-size: 13px; background: #EC7000; color: white; border: none; border-radius: 8px; font-weight: bold;">Cancelar em 1-clique</button></div>`;
+                } 
+                else if (msgLower.includes('aumentar') || msgLower.includes('aumente') || msgLower.includes('aumenta')) {
+                    botReply = `Entendi! Analisando seu histórico de crédito no Itaú e seus recebíveis de outros bancos (Open Finance), você tem um limite pré-aprovado de até <strong>R$ 3.500,00</strong>.<br><br>Gostaria de solicitar o aumento imediato no seu cartão para cobrir seus gastos atuais?<div style="margin-top: 15px; display: flex; gap: 10px;"><button onclick="this.innerHTML='✅ Limite Aumentado com Sucesso!'; this.style.background='#2ca02c'; this.style.color='white';" style="flex:1; padding: 10px; font-size: 13px; background: #0047BB; color: white; border: none; border-radius: 8px; font-weight: bold;">Aumentar Limite Agora</button></div>`;
+                }
+                else if (msgLower.includes('limite') || msgLower.includes('bloquear') || msgLower.includes('cartão') || msgLower.includes('gastar') || msgLower.includes('ifood') || msgLower.includes('delivery')) {
+                    botReply = `Entendido! 🛡️ Para te ajudar a resistir à tentação nesse final de semana, posso configurar um <strong>Bloqueio Temporário</strong> no seu cartão virtual para categorias de Delivery e Restaurantes.<br><br>Seu objetivo é mais importante. Posso ativar a trava?<div style="margin-top: 15px; display: flex; gap: 10px;"><button onclick="this.innerHTML='🔒 Cartão Travado para Delivery'; this.style.background='#2ca02c'; this.style.color='white';" style="flex:1; padding: 10px; font-size: 13px; background: #333; color: white; border: none; border-radius: 8px; font-weight: bold;">Ativar Trava de Fim de Semana</button></div>`;
+                }
+                else if (msgLower.includes('investir') || msgLower.includes('guardar') || msgLower.includes('sobrou') || msgLower.includes('transferir') || msgLower.includes('meta')) {
+                    botReply = `Excelente! Analisando sua conta corrente via Open Finance, vi que <strong>sobrou R$ 143,50</strong> do seu limite de gastos desta semana.<br><br>Deseja transferir esse valor agora para o CDB (100% do CDI) dedicado ao seu sonho?<div style="margin-top: 15px; display: flex; gap: 10px;"><button onclick="this.innerHTML='💸 Transferência de R$ 143,50 realizada!'; this.style.background='#2ca02c'; this.style.color='white';" style="flex:1; padding: 10px; font-size: 13px; background: #EC7000; color: white; border: none; border-radius: 8px; font-weight: bold;">Autorizar Transferência Agora</button></div>`;
+                } 
+                else {
+                    botReply = `Ótima pergunta! Como um agente transacional financeiro, posso executar ações como: <strong>"aumente meu limite"</strong>, <strong>"bloqueie meu cartão para delivery no fds"</strong> ou <strong>"invista o dinheiro que sobrou"</strong>. O que você quer que eu resolva para você?`;
+                }
+
+                if (botReply) {
+                    appendDashboardChat('bot', botReply);
+                }
+            }, 1000);
+        }
+    </script>
+
+    <script>
+        function keepStreaming(btn, keptName, keptPrice) {
+            // Visual feedback: dim the others
+            document.querySelectorAll('.stream-btn').forEach(b => {
+                b.style.opacity = '0.3';
+                b.style.transform = 'scale(0.9)';
+                b.style.border = 'none';
+            });
+            btn.style.opacity = '1';
+            btn.style.transform = 'scale(1.1)';
+            btn.style.border = '2px solid #EC7000';
+            
+            const allPrices = [20.90, 19.90, 29.90];
+            const sumAll = allPrices.reduce((a, b) => a + b, 0);
+            const savedMonthly = sumAll - keptPrice;
+            const saved6Months = savedMonthly * 6;
+            
+            const resultDiv = document.getElementById('streaming-result');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `Cancelamos os outros serviços!<br>Em 6 meses você economizará R\$ ${saved6Months.toFixed(2).replace(".", ",")}.`;
+            
+            // Scroll a bit to show result
+            setTimeout(() => {
+                resultDiv.scrollIntoView({behavior: "smooth", block: "nearest"});
+            }, 100);
+        }
+    </script>
+</body>
+
+</html>
